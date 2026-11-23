@@ -2,6 +2,8 @@
 
 <img src="img/icon-192.png" alt="" width="96" height="96" align="right">
 
+**Open the app: [patschgoo.github.io/Japanese](https://patschgoo.github.io/Japanese/)**
+
 A free, static website for learning Japanese **once you can read hiragana**.
 Thirty short units take you from greetings to real conversations, with
 spaced-repetition reviews, audio for every word and sentence, games, graded
