@@ -1,8 +1,12 @@
 /* Offline support: network first, falling back to the last cached copy, so
    updates show up immediately when online and the course still opens offline.
+   On a weak connection the network gets a few seconds; after that the cached
+   copy is used and the network's answer, when it comes, goes into the cache
+   for next time.
    Installing caches the page and every file it loads, so this already works
    after the first visit (the page's own first requests come before the worker). */
-const CACHE = "nihon-v21";
+const CACHE = "nihon-v22";
+const WAIT = 3000; // ms the network gets before the cached copy is used
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -34,15 +38,18 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   // Only this site's own files (the fonts included); anything else goes straight to the network.
   if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && (res.ok || res.type === "opaque")) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req).then((hit) => hit || (req.mode === "navigate" ? caches.match("./") : undefined)))
-  );
+  const net = fetch(req).then((res) => {
+    if (res && (res.ok || res.type === "opaque")) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy));
+    }
+    return res;
+  });
+  const cached = () => caches.match(req).then((hit) => hit || (req.mode === "navigate" ? caches.match("./") : undefined));
+  // The version check (sw.js) always waits for the network: it is tiny, and a cached answer would hide an update.
+  const slow = url.pathname.endsWith("/sw.js")
+    ? null
+    : new Promise((resolve) => setTimeout(() => cached().then((hit) => hit && resolve(hit)), WAIT));
+  event.waitUntil(net.catch(() => {}));
+  event.respondWith(Promise.race(slow ? [net, slow] : [net]).catch(() => cached()));
 });
