@@ -56,7 +56,7 @@
         { jp: "もっと {大|おお}きいのは ありますか。", en: "Do you have a bigger one?" },
         { jp: "{袋|ふくろ}は {大丈夫|だいじょうぶ}です。", en: "I don't need a bag." },
         { jp: "{温|あたた}めますか。", en: "Shall I heat it up? (konbini staff)", note: "Answer はい、 お願いします or 大丈夫です." },
-        { jp: "{免税|めんぜい}で お{願|ねが}いします。", en: "Tax-free, please. (show your passport)" },
+        { jp: "{免税|めんぜい}で お{願|ねが}いします。", en: "Tax-free, please. (show your passport)", note: "Since November 2026 you pay the tax at the till; it’s refunded when you leave Japan, after customs at the airport checks your purchases." },
         { jp: "レシートを ください。", en: "Could I have a receipt?" },
       ],
     },
